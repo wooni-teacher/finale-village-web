@@ -1,4 +1,4 @@
-import { dispatch, token, renew } from "./classroom.mjs";
+import { dispatch, token, renew } from "./classroom.mjs?v=office2";
 const options = {
   secure: true,
   config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] },

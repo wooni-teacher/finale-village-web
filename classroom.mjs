@@ -48,9 +48,14 @@ function letter(a) {
       a.length === 3 &&
       new Set(a.map((x) => x[0])).size === 3,
   );
-  return a.map(([i, v]) => {
+  return a.map(([i, v, c, year]) => {
     check(Number.isInteger(i) && i >= 0 && i < 6);
-    return [i, str(v, 90)];
+    return [
+      i,
+      str(v, 90),
+      ["y", "p", "b", "v", "g"].includes(c) ? c : "y",
+      Number.isInteger(year) && year >= 2000 && year < 2200 ? year : null,
+    ];
   });
 }
 function person(name, color = 0) {
@@ -114,6 +119,7 @@ function change(a, teacher, id) {
       "phase",
       "release",
       "approve",
+      "revise",
       "album",
       "reveal",
       "next",
@@ -188,13 +194,19 @@ function change(a, teacher, id) {
       );
       d.phase = a.value;
     }
-    if (t === "approve") {
+    if (t === "approve" || t === "revise") {
       const p = d.players[a.id];
       check(
         p?.letter && JSON.stringify(p.letter) === JSON.stringify(a.expected),
         "편지가 수정됐어요. 다시 열어 주세요",
       );
-      p.ok = !p.ok;
+      if (t === "revise") {
+        p.note = str(a.note, 80);
+        p.ok = false;
+      } else {
+        p.ok = !p.ok;
+        p.note = "";
+      }
     }
     if (t === "album") {
       check(Array.isArray(a.value) && a.value.length <= 50);
@@ -252,9 +264,15 @@ function change(a, teacher, id) {
   } else if (t === "wish") {
     check(d.phase === "wish" && !d.flying);
     p.wish = str(a.value, 45);
+  } else if (t === "removeLetter") {
+    check(d.phase === "post");
+    p.letter = null;
+    p.note = "";
+    p.ok = false;
   } else if (t === "letter") {
     check(d.phase === "post");
     p.letter = letter(a.value);
+    p.note = "";
     p.ok = false;
   } else check(false);
   return {};
@@ -282,6 +300,7 @@ function state(teacher, id) {
           ? {
               myAnswer: p.answers[d.index],
               letter: p.letter,
+              note: p.note,
               ok: p.ok,
               wish: p.wish,
             }
